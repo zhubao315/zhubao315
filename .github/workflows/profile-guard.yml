@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '17 3 1 * *'   # monthly, 1st at 03:17 UTC
   workflow_dispatch:
 
 permissions:
@@ -69,3 +71,83 @@ jobs:
 
       - name: Banner generator must compile
         run: python3 -m py_compile tools/make_banner.py
+
+      - name: Stats snapshot must not go stale
+        run: |
+          python3 - <<'PY'
+          import re, pathlib, sys, datetime
+          text = pathlib.Path('README.md').read_text(encoding='utf8')
+          m = re.search(r'数据快照 (\d{4}-\d{2}-\d{2})', text)
+          if not m:
+              print('数据快照 date missing from README'); sys.exit(1)
+          snap = datetime.date.fromisoformat(m.group(1))
+          age = (datetime.date.today() - snap).days
+          if age > 60:
+              print(f'数据快照 {m.group(1)} is {age}d old (>60d). Run the monthly stats sync.'); sys.exit(1)
+          print(f'数据快照 {m.group(1)} ({age}d old) OK')
+          PY
+
+      - name: Agent Hub entry must be linked
+        run: grep -q 'zhubao315.github.io/agents/' README.md
+
+  # Monthly: pull repo/fork counts from the GitHub API (single source) and
+  # refresh the README stats block. Manual edits to the numbers are thereby
+  # replaced by automation; humans still curate the prose around them.
+  sync-stats:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh repo/fork counts and snapshot date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys, datetime, urllib.request
+
+          def api(path):
+              req = urllib.request.Request('https://api.github.com' + path, headers={
+                  'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                  'Accept': 'application/vnd.github+json'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+
+          user = api('/users/zhubao315')
+          total = user['public_repos']
+          forks = 0
+          page = 1
+          while True:
+              batch = api(f'/users/zhubao315/repos?type=owner&per_page=100&page={page}')
+              if not batch:
+                  break
+              forks += sum(1 for r in batch if r['fork'])
+              if len(batch) < 100:
+                  break
+              page += 1
+          today = datetime.date.today().isoformat()
+          p = 'README.md'
+          text = open(p, encoding='utf8').read()
+          new = re.sub(r'`\d+` 个公开仓库 · `\d+` 个非 Fork · `\d+` 个 Fork',
+                       f'`{total}` 个公开仓库 · `{total - forks}` 个非 Fork · `{forks}` 个 Fork', text)
+          new = re.sub(r'数据快照 \d{4}-\d{2}-\d{2}', f'数据快照 {today}', new)
+          if new == text:
+              print('README stats already current'); sys.exit(0)
+          open(p, 'w', encoding='utf8').write(new)
+          print(f'stats updated: {total} repos / {total - forks} original / {forks} forks @ {today}')
+          PY
+
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain README.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "chore: monthly stats sync (repos/forks/snapshot date)"
+            git push
+          else
+            echo "no changes"
+          fi
