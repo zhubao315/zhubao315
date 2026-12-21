@@ -7,6 +7,8 @@
 <p>
   <a href="https://zhubao315.github.io/work/"><strong>作品集</strong></a>
   &nbsp;·&nbsp;
+  <a href="https://zhubao315.github.io/agents/">Agent Hub</a>
+  &nbsp;·&nbsp;
   <a href="https://zhubao315.github.io/about/">关于</a>
   &nbsp;·&nbsp;
   <a href="https://zhubao315.github.io/think/">思考</a>
@@ -27,7 +29,7 @@
 
 我做 AI 与 Agent 工程、数字产品、知识工程与投资研究，也长期记录自己的健康与运动。
 
-作品集里没有“领先”“颠覆”这类形容词，只有公开代码、可访问的站点、可复核的数字，以及每个项目主动写明的边界。18 个案例、6 个旗舰项目，全部标注来源类型与最后核验日期。
+作品集里没有“领先”“颠覆”这类形容词，只有公开代码、可访问的站点、可复核的数字，以及每个项目主动写明的边界。25 个案例、7 个旗舰项目，全部标注来源类型与最后核验日期。
 
 **[进入作品集 →](https://zhubao315.github.io)**
 
@@ -47,7 +49,7 @@
 | 03 | **MEASURE** · 量化生活 | 健康、跑步、骑行与徒步。用十多年的个人数据，记录身体与时间的关系。 |
 | 04 | **CREATE** · 创造作品 | 数字产品、人格探索与 AI 动画。把抽象的想法变成可以体验、观看和分享的作品。 |
 
-## 六个旗舰项目
+## 七个旗舰项目
 
 **01 · [MBTI64](https://zhubao315.github.io/work/mbti64/)** — 64 型人格稀有度测评  
 120 道中文情景题 → 六维计分 → 64 型人格与 7 档稀有度。答案只在浏览器本地计算。  
@@ -55,7 +57,7 @@
 
 **02 · [uSkill](https://zhubao315.github.io/work/uskill/)** — Agent 标准化技能底座  
 SOP → 标准化 Skill → 可调用执行器，一条可复用的能力工程链路。  
-`v1.1` `4 项能力属性` `Schema / CLI / Python API / Executor` — [源码](https://github.com/zhubao315/uSkill)
+`v2.2.0` `4 项能力属性` `Schema / CLI / Python API / Executor` — [源码](https://github.com/zhubao315/uSkill)
 
 **03 · [Knowledge Base Engineering](https://zhubao315.github.io/work/knowledge-base-engineering/)** — 知识库工程  
 只读优先的 AI Skill：诊断、准入、治理、度量与可回滚的运营。物理删除不在 AI 权限集合。  
@@ -67,13 +69,18 @@ SOP → 标准化 Skill → 可调用执行器，一条可复用的能力工程�
 
 **05 · [Quantified Life](https://zhubao315.github.io/work/quantified-life/)** — 量化生活  
 COROS → SQLite → 静态站点。健康、跑步、骑行与徒步四个独立面板。  
-`1,039 天健康数据` `2,037 次跑步 / 24,548 km` `5,776 次骑行 / 45,291 km` `344 次徒步 / 2,694 km / 53,014 m 爬升`  
+`1,054 天健康数据` `2,044 次跑步 / 24,660 km` `5,808 次骑行 / 45,549 km` `344 次徒步 / 2,694 km / 53,014 m 爬升`  
 [健康](https://zhubao315.github.io/health/) · [跑步](https://zhubao315.github.io/running/) · [骑行](https://zhubao315.github.io/cycling/) · [徒步](https://zhubao315.github.io/hiking/)  
-<sub>四站合计 8,157 次运动 / 72,533 km，为由公开快照相加的派生值。</sub>
+<sub>四站合计 8,196 次运动 / 72,903 km，为由公开快照相加的派生值（as_of 2026-11-26，以各站实时数据为准）。</sub>
 
 **06 · [Perfect Me](https://zhubao315.github.io/work/perfectme/)** — 满分的我  
 一部关于“被喜欢”与“做自己”的原创 2D 微动漫。3 名原创角色，从剧本、分镜到成片的完整制作链路；AI 辅助视觉与音频，制作过程与复现脚本在仓库公开。  
 `2′31″` `3 个角色` `1 条完整制作管线` — [观看](https://zhubao315.github.io/perfectme/) · [源码](https://github.com/zhubao315/perfectme)
+
+**07 · [uWine](https://zhubao315.github.io/work/uwine/)** — 葡萄酒知识与产业情报平台  
+12 Variables 认知框架 + 产区图谱 + Wine Radar 情报分级 + 规则型 AI 诗酒师与本地酒窖；样例数据显式标注，不冒充真实酒款或 LLM 对话。  
+`v0.0.1` `569 个静态页面` `108 个品种 · 280 个产区实体 · 59 个酒庄` `13 个 JSON Schema`  
+[产品站](https://zhubao315.github.io/uWine/) · [源码](https://github.com/zhubao315/uWine)
 
 ## 工作方式
 
@@ -93,11 +100,11 @@ COROS → SQLite → 静态站点。健康、跑步、骑行与徒步四个独�
 
 ## 公开记录
 
-`68` 个公开仓库 · `29` 个非 Fork · `39` 个 Fork / 上游研究
+`69` 个公开仓库 · `30` 个非 Fork · `39` 个 Fork / 上游研究
 
 Fork 与上游项目只作为研究样本，不计入原创作品。每个案例页都标注 **原创 / 二次开发 / 上游研究**，以及最后核验日期。
 
-<sub>数据快照 2026-12-15 · 站点与仓库的实时状态以各自页面为准</sub>
+<sub>数据快照 2026-12-21 · 站点与仓库的实时状态以各自页面为准</sub>
 
 ---
 

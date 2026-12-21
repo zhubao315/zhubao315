@@ -90,6 +90,38 @@ jobs:
       - name: Agent Hub entry must be linked
         run: grep -q 'zhubao315.github.io/agents/' README.md
 
+      # Regression guard for the 2026-12-15 incident: a later README edit
+      # reverted "18 个案例" after a fix to 24. Flagship entries and the
+      # uSkill version must follow their sources, not a stale snapshot.
+      - name: Flagship facts must not regress
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys, urllib.request
+          text = pathlib.Path('README.md').read_text(encoding='utf8')
+          errors = []
+          for stale in ('18 个案例', '六个旗舰项目'):
+              if stale in text:
+                  errors.append(f'stale text present: {stale}')
+          flagship = re.findall(r'^\*\*0\d · \[', text, re.M)
+          if len(flagship) != 7:
+              errors.append(f'expected 7 flagship entries, found {len(flagship)}')
+          if '**07 · [uWine]' not in text:
+              errors.append('uWine is missing from the flagship list')
+          raw = 'https://raw.githubusercontent.com/zhubao315/uSkill/main/core/uskills/_version.py'
+          try:
+              req = urllib.request.Request(raw, headers={'User-Agent': 'zhubao-profile-guard'})
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  source = r.read().decode('utf8')
+              version = re.search(r'__version__\s*=\s*["\']([^"\']+)', source).group(1)
+              if f'`v{version}`' not in text:
+                  errors.append(f'uSkill version v{version} not shown in README')
+          except Exception as exc:
+              errors.append(f'cannot verify uSkill version: {exc}')
+          if errors:
+              print('Profile facts out of date:'); [print(' -', e) for e in errors]; sys.exit(1)
+          print('Flagship facts OK (7 entries, uSkill version current)')
+          PY
+
   # Monthly: pull repo/fork counts from the GitHub API (single source) and
   # refresh the README stats block. Manual edits to the numbers are thereby
   # replaced by automation; humans still curate the prose around them.
